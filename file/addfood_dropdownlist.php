@@ -25,42 +25,40 @@
 
 
     <?php
-    ______
+    require 'connect.php';
 
-    $sql_select = 'select * from ______ order by foodtypeID';
-    $stmt_s = ______
-    ______->execute();
+    $sql_select = 'SELECT * FROM food_type ORDER BY foodtypeID';
+    $stmt_s = $conn->prepare($sql_select);
+    $stmt_s->execute();
 
     if (isset($_POST['submit'])) {
 
         if (!empty($_POST['foodmenuID']) && !empty($_POST['foodmenuName'])) {
             echo '<br>' . $_POST['foodmenuID'];
-            //require 'connect.php'
 
             $uploadFile = $_FILES['image']['name'];
             $tmpFile = $_FILES['image']['tmp_name'];
             echo " upload file = " . $uploadFile;
             echo " tmp file = " . $tmpFile;
-    
-            $sql = "________________________)";
 
-            $stmt = $conn->________(________);
-            $stmt->bindParam(':foodmenuID', $_POST['______']);
-            _____________________
-            ______________________
-          
-            $stmt->bindparam(':image', $uploadFile);
-            
-            echo "image =" .$uploadFile;
+            $sql = "INSERT INTO food_menu (foodmenuID, foodmenuName, price, foodtypeID, Image) VALUES (:foodmenuID, :foodmenuName, :price, :foodtypeID, :image)";
+
+            $stmt = $conn->prepare($sql);
+            $stmt->bindParam(':foodmenuID', $_POST['foodmenuID']);
+            $stmt->bindParam(':foodmenuName', $_POST['foodmenuName']);
+            $stmt->bindParam(':price', $_POST['price']);
+            $stmt->bindParam(':foodtypeID', $_POST['foodtypeID']);
+            $stmt->bindParam(':image', $uploadFile);
+
+            echo "image =" . $uploadFile;
 
             $fullpath = "../image/" . $uploadFile;
             echo " fullpath = " . $fullpath;
             move_uploaded_file($tmpFile, $fullpath);
 
             try {
-                if ($stmt->________()):
+                if ($stmt->execute()):
                     $message = 'Successfully add new ลิสต์อาหารหรือเครื่องดื่ม';
-                    // echo $stmt;
                 else:
                     $message = 'Fail to add new ลิสต์อาหารหรือเครื่องดื่ม';
                 endif;
@@ -82,30 +80,31 @@
         <div class="row">
             <div class="col-md-4"> <br>
                 <h3>ฟอร์มเพิ่มข้อมูลรายการอาหาร</h3>
-                <form action="addfood_dropdownlist.php" method="______" enctype="multipart/form-data">
+                <form action="addfood_dropdownlist.php" method="POST" enctype="multipart/form-data">
 
-                    <input type="text" placeholder="Enter food_MENU ID" name="foodmenuID" require>
+                    <input type="text" placeholder="Enter food_MENU ID" name="foodmenuID" required>
                     <br> <br>
-                    <input type="text" placeholder="foodname" name="foodmenuName" require>
+                    <input type="text" placeholder="foodname" name="foodmenuName" required>
                     <br> <br>
                     <input type="number" placeholder="price" name="price">
                     <br> <br>
-                    
+
                     <label>Selcet a food type code </label>
-                    <select name="___________">
-                        <?php while (______ = $stmt_s->fetch(PDO::FETCH_ASSOC)) { ?>
-                            <option value="<?php echo $cc[______]; ?>">
-                                <?php echo $cc[______]; ?>
+                    <select name="foodtypeID">
+                        <?php while ($cc = $stmt_s->fetch(PDO::FETCH_ASSOC)) { ?>
+                            <option value="<?php echo $cc['foodtypeID']; ?>">
+                                <?php echo $cc['foodtypeName']; ?>
                             </option>
                         <?php } ?>
                     </select>
                     <br> <br>
 
                     แนบรูป:
-                    <input type="file" name=image required>
+                    <input type="file" name="image" required>
                     <br><br>
 
                     <input type="submit" value="Submit" name="submit" />
+                    <button type="button" onclick="window.location.href='index.php'">กลับไปหน้าหลัก</button>
                 </form>
             </div>
         </div>

@@ -13,16 +13,16 @@
 <body>
 
   <?php
-  require '../connect.php';
+  require 'connect.php';
 
-  $sql_select_list = _________________
-  $stmt_c = _________________
-  _______________
+  $sql_select_list = "SELECT * FROM food_menu WHERE foodmenuID = :foodmenuID";
+  $stmt = $conn->prepare($sql_select_list);
+  $stmt->bindParam(':foodmenuID', $_GET['foodmenuID']);
+  $stmt->execute();
+
   echo "foodmenuID = " . $_GET['foodmenuID'];
 
   if (isset($_GET['foodmenuID'])) {
-
-
 
     $result = $stmt->fetch(PDO::FETCH_ASSOC);
   }
@@ -45,14 +45,17 @@
 
           <input type="number" name="price" class="form-control" required value="<?= $result['price'] ?>">
 
-          <label for="name" class="col-sm-2 col-form-label"> ราคา: </label>
+          <label for="name" class="col-sm-2 col-form-label"> รูปภาพ: </label>
 
           <input type="file" name="Image" class="form-control" required value="">
 
           <br> <button type="submit" class="btn btn-primary">แก้ไขข้อมูล</button>
+          <button type="button" onclick="window.location.href='index.php'">กลับไปหน้าหลัก</button>
         </form>
       </div>
     </div>
   </div>
 
 </body>
+
+</html>
